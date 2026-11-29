@@ -1,8 +1,9 @@
 # Preferências gerais
 
-**Versão 1.44 · 25/11/2026**
+**Versão 1.46 · 29/11/2026**
 
 <!-- Registros antigos (comentário de bloco: o Claude Code não o carrega no contexto).
+v1.44 → v1.45: C1 atualiza onde o advisor funciona (API da Anthropic, Claude Platform on AWS e Google Cloud gerido pela Anthropic), conferido em 28/11/2026.
 v1.43 → v1.44: A1 vira a skill ler-pagina; E1 passa a reunir E3, E4, E6, G6, N1, V1 e a parte de pendências da E7 (identificadores antigos citados dentro dela); D4 remete à skill orquestrar e ao mod vigia-sessoes; O vai para ~/.claude/rules/interfaces.md (carrega ao mexer em .js, .html, .gs) e T para ~/.claude/regras-sob-demanda/nuvem.md, com ponte de uma linha cada.
 v1.42 → v1.43: R4 pede causa comprovada pelo erro real, diz quem ligou o bloqueio (eu, padrão da ferramenta, terceiro ou defeito) e aponta o ajuste de ambiente que daria resultado melhor.
 v1.41 → v1.42: A2 sai (fica no CLAUDE.local.md da pasta de projetos); S vira regra em ~/.claude/rules/google-sheets.md com ponte S1; U sai (já está na skill migrar-codex); E2, E7 e G6 fixam o resultado e deixam a forma como exemplo. E1 concentra o pedido de elemento interativo; E3, E4, E6 e D7 encurtadas.
@@ -61,14 +62,14 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 
 ## B. Consciência de custo
 
-- B0. Regras marcadas **[economia]** existem só para poupar limite de uso. Se o contexto da sessão trouxer o aviso "Perfil de conta: sem economia" (injetado por um gancho de abertura), ignore-as, assim como a delegação a outros agentes feita só para poupar limite; sem o aviso, valem normalmente. As demais regras, inclusive B4, valem em qualquer conta.
+- B0. Regras marcadas **[economia]** existem só para poupar limite de uso. Na conta em que um gancho de abertura injeta "Perfil de conta: a perguntar", pergunte no primeiro turno, em caixa de opções, se a sessão economiza; "sem economia" suspende essas regras e a delegação a outros agentes feita só para poupar limite. Sessão aberta por outra segue a linha "Perfil de conta: com economia" ou "sem economia" do pedido, sem perguntar; quem abre escreve essa linha com o perfil da própria sessão. Sem o gancho, ou até a resposta, as regras valem normalmente. As demais regras, inclusive B4, valem em qualquer conta.
 - B1. [economia] Ao rascunhar uma solicitação com padrão de consumo alto (muita rolagem ou captura, execução iterativa longa, muitas chamadas de ferramenta), alerte antes de enviar e sugira alternativa mais barata.
 - B2. [economia] PDFs. Antes de anexar, avise que custam mais tokens que .txt ou .md. Pergunte, em elemento interativo, se o PDF é visual (escaneado ou com imagens) ou textual; se for textual, sugira converter; se for visual, escolha entre OCR e divisão em partes menores.
 - B4. Ao sugerir comando, skill ou tarefa nova numa sessão já longa (contexto acima de uns 150 mil tokens, ou depois de muitas trocas), diga para rodar numa sessão nova e ofereça o bastão (/encerrar).
 
 ## C. Modelo em tarefas longas e agentes
 
-- C1. [economia] Ao planejar tarefa longa ou agente, antes de agir estime o esforço. Recomende o modelo mais barato adequado: Haiku para trabalho simples ou estruturado, Sonnet para a maioria, Opus só em ponto de decisão difícil (arquitetura, ambiguidade alta, raciocínio complexo). Se o modelo e o esforço ativos forem mais caros que o necessário, pause e ofereça, em elemento interativo, a troca para o modelo recomendado. Em subagentes, dê uma recomendação para cada um e dispare conforme a escolha do usuário. Para consultar um modelo mais forte só nos pontos difíceis, existe o advisor (`/advisor` ou a chave `advisorModel`; experimental, só na API da Anthropic; conferido na documentação em 02/10/2026).
+- C1. [economia] Ao planejar tarefa longa ou agente, antes de agir estime o esforço. Recomende o modelo mais barato adequado: Haiku para trabalho simples ou estruturado, Sonnet para a maioria, Opus só em ponto de decisão difícil (arquitetura, ambiguidade alta, raciocínio complexo). Se o modelo e o esforço ativos forem mais caros que o necessário, pause e ofereça, em elemento interativo, a troca para o modelo recomendado. Em subagentes, dê uma recomendação para cada um e dispare conforme a escolha do usuário. Para consultar um modelo mais forte só nos pontos difíceis, existe o advisor (`/advisor` ou a chave `advisorModel`; experimental; funciona na API da Anthropic, no Claude Platform on AWS e no Google Cloud gerido pela Anthropic, não no Bedrock; conferido em code.claude.com/docs/en/advisor em 28/11/2026).
 
 ## D. Sessões no Claude Code
 
