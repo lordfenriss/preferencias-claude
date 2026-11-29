@@ -3,6 +3,7 @@
 **Versão 1.46 · 29/11/2026**
 
 <!-- Registros antigos (comentário de bloco: o Claude Code não o carrega no contexto).
+v1.45 → v1.46: B0 deixa de suspender sozinha as regras [economia] na conta Team; o gancho de abertura manda perguntar no primeiro turno de cada sessão não aberta por outra, e a sessão aberta por outra segue a linha de perfil do pedido.
 v1.44 → v1.45: C1 atualiza onde o advisor funciona (API da Anthropic, Claude Platform on AWS e Google Cloud gerido pela Anthropic), conferido em 28/11/2026.
 v1.43 → v1.44: A1 vira a skill ler-pagina; E1 passa a reunir E3, E4, E6, G6, N1, V1 e a parte de pendências da E7 (identificadores antigos citados dentro dela); D4 remete à skill orquestrar e ao mod vigia-sessoes; O vai para ~/.claude/rules/interfaces.md (carrega ao mexer em .js, .html, .gs) e T para ~/.claude/regras-sob-demanda/nuvem.md, com ponte de uma linha cada.
 v1.42 → v1.43: R4 pede causa comprovada pelo erro real, diz quem ligou o bloqueio (eu, padrão da ferramenta, terceiro ou defeito) e aponta o ajuste de ambiente que daria resultado melhor.
