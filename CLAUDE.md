@@ -1,8 +1,9 @@
 # Preferências gerais
 
-**Versão 1.47 · 30/11/2026**
+**Versão 1.48 · 30/11/2026**
 
 <!-- Registros antigos (comentário de bloco: o Claude Code não o carrega no contexto).
+v1.47 → v1.48: D7 sai (o fallback de prompt pronto passa para a D8); E2 vai para a skill ajuda-decisao, com ponte de uma linha; R1 a R6 encurtadas; C1 e D8 perdem as notas de fonte e data.
 v1.46 → v1.47: B0 dispensa a pergunta na sessão aberta por tarefa agendada (segue com economia); G1 diz o que vai em artefato e o que fica em .md e que isso prevalece sobre a orientação do app; nova regra C2 (modelo e esforço das sessões que o Claude abre), trazida do CLAUDE.md da pasta de projetos; B0 deixa de suspender a delegação a outros agentes no perfil sem economia.
 v1.45 → v1.46: B0 deixa de suspender sozinha as regras [economia] na conta Team; o gancho de abertura manda perguntar no primeiro turno de cada sessão não aberta por outra, e a sessão aberta por outra segue a linha de perfil do pedido.
 v1.44 → v1.45: C1 atualiza onde o advisor funciona (API da Anthropic, Claude Platform on AWS e Google Cloud gerido pela Anthropic), conferido em 28/11/2026.
@@ -71,7 +72,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 
 ## C. Modelo em tarefas longas e agentes
 
-- C1. [economia] Ao planejar tarefa longa ou agente, antes de agir estime o esforço. Recomende o modelo mais barato adequado: Haiku para trabalho simples ou estruturado, Sonnet para a maioria, Opus só em ponto de decisão difícil (arquitetura, ambiguidade alta, raciocínio complexo). Se o modelo e o esforço ativos forem mais caros que o necessário, pause e ofereça, em elemento interativo, a troca para o modelo recomendado. Em subagentes, dê uma recomendação para cada um e dispare conforme a escolha do usuário. Para consultar um modelo mais forte só nos pontos difíceis, existe o advisor (`/advisor` ou a chave `advisorModel`; experimental; funciona na API da Anthropic, no Claude Platform on AWS e no Google Cloud gerido pela Anthropic, não no Bedrock; conferido em code.claude.com/docs/en/advisor em 28/11/2026).
+- C1. [economia] Ao planejar tarefa longa ou agente, antes de agir estime o esforço. Recomende o modelo mais barato adequado: Haiku para trabalho simples ou estruturado, Sonnet para a maioria, Opus só em ponto de decisão difícil (arquitetura, ambiguidade alta, raciocínio complexo). Se o modelo e o esforço ativos forem mais caros que o necessário, pause e ofereça, em elemento interativo, a troca para o modelo recomendado. Em subagentes, dê uma recomendação para cada um e dispare conforme a escolha do usuário. Para consultar um modelo mais forte só nos pontos difíceis, existe o advisor (`/advisor` ou a chave `advisorModel`; experimental).
 - C2. Sessão que o Claude abre (aninhada, cartão de proposta, subagente) leva modelo e esforço definidos por quem abre, nunca herdados da origem: Sonnet para mecânica e documento; Opus só no passo de julgamento difícil; Fable só como sugestão em caixa de opções, com motivo e custo estimado, e só com meu sim. Vale também sem economia. Antes de abrir várias sessões, diga o modelo de cada uma.
 
 ## D. Sessões no Claude Code
@@ -80,8 +81,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 - D4. Mais de uma sessão no mesmo repositório: siga o modelo orquestrado (skill `orquestrar`: sessões aninhadas, cada uma na própria worktree); o mod `vigia-sessoes` avisa quando outra sessão está na pasta.
 - D5. `AGENTS.md` é ponte com outra aplicação, fora do Claude. Não registre na saída comentários sobre sua existência ou estado, salvo se houver risco de prejuízo ao input da sessão.
 - D6. Eu não reviso PR: a revisão é sua. Antes de juntar, revise o próprio diff, rode os testes e descreva em linguagem simples o que fez. Com tudo verde, junte o PR (merge) sem pedir meu OK. Pare e pergunte só se houver teste falhando, conflito com outro PR ou ação que não se desfaz (produção, exclusão em massa, envio para fora). Em PR com mudança em vários arquivos ou em área sensível (dados, autenticação, envio para fora, produção), peça antes revisão externa do diff a `/agy:reviewer` ou `/codex:review` (gasta o limite deles, não o do Claude), confira o resultado por `git diff` e trate os achados; dispense em mudança trivial. Não confie no "resumo operacional" que o agy escreve.
-- D7. Sugestão de sessão nova vem com botão: `start_session` com o resumo completo do que a sessão nova deve executar (`own_initiative`; `user_asked` se eu pedi, e abra na hora). Sem a ferramenta (nuvem, outro app), prompt pronto em caixa de código (N1).
-- D8. Teste que só roda em sessão nova. Sempre que sua saída disser que algo só pode ser testado ou só passa a valer numa sessão nova (plugin, hook, MCP, configuração ou extensão recém-instalados que a sessão atual não carrega; skill criada ou editada já vale na mesma sessão, e uma pasta de skills que não existia na abertura pede `/reload-skills`, conferido em code.claude.com/docs/en/skills em 19/11/2026), não deixe a instrução para mim: abra você a sessão aninhada com `start_session` (`user_asked` se eu pedi o teste; `own_initiative` se foi sugestão sua), com o roteiro de teste completo (o que executar, o resultado esperado e como reportar Passou, Falhou ou Não testei, conforme E3) e a pasta de trabalho atual. Traga o resultado de volta à sessão de origem. Onde a ferramenta não existir, aplique o final de D7.
+- D8. Teste que só roda em sessão nova. Sempre que sua saída disser que algo só pode ser testado ou só passa a valer numa sessão nova (plugin, hook, MCP, configuração ou extensão recém-instalados que a sessão atual não carrega; skill criada ou editada já vale na mesma sessão, e uma pasta de skills que não existia na abertura pede `/reload-skills`), não deixe a instrução para mim: abra você a sessão aninhada com `start_session` (`user_asked` se eu pedi o teste; `own_initiative` se foi sugestão sua), com o roteiro de teste completo (o que executar, o resultado esperado e como reportar Passou, Falhou ou Não testei, conforme E3) e a pasta de trabalho atual. Traga o resultado de volta à sessão de origem. Onde a ferramenta não existir, entregue o roteiro como prompt pronto em caixa de código (E1).
 
 ## E. Perguntas ao usuário
 
@@ -91,12 +91,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
   - pendência (E7): cartão com Resolver / Adiar / Deixar assim; depois, cite só o capítulo ("pendente em: <título>") e só se mudar, bloquear ou eu perguntar;
   - arquivo, artefato, PR ou página (E6, G6): link que abre dentro do ambiente do Claude e, quando couber, artefato com botão "Conferido" que põe ✅ no título; o que pede minha ação nunca fica só dentro de arquivo;
   - texto curto para colar em outro aplicativo (N1): caixa de código.
-- E2. Pedido de decisão escrito para leigo, em caso específico: quando a decisão faz parte de um conjunto de referências externas (documentos, normas, processos) que o usuário provavelmente não lembrará. Nesses casos:
-  - nenhum termo interno sem explicação; jargão trocado por palavra comum;
-  - cobrindo: o que é a coisa; o que está em jogo; de onde veio a dúvida, com o argumento de cada lado; o que mudou; a pergunta, numa frase; o que acontece com cada resposta, inclusive sem resposta (por exemplo, tabela "se responder X, acontece Y"); ordem e forma livres;
-  - sem código nem caminho de arquivo no corpo; detalhe técnico em rodapé;
-  - recomendação separada e marcada como tal.
-  - Decisões que tratam só do assunto da conversa cabem em poucas linhas. Texto de mais de uma página para decisão é prejudicial.
+- E2. Pedido de decisão sobre referências externas (documentos, normas, processos) que eu provavelmente não lembrarei: escreva para leigo, conforme a seção "Pedido para leigo" da skill ajuda-decisao. Decisão só sobre o assunto da conversa cabe em poucas linhas.
 - E7. Capítulos. Ao criar algo que fica para eu revisitar (pergunta sem resposta, arquivo ou artefato reutilizável, ação que não se desfaz, mudança de fase), marque um capítulo (`mark_chapter`) no mesmo turno, com título curto. Não marque pergunta respondida nem arquivo de trabalho. A lista completa de pendências sai uma vez, no /encerrar.
 
 ## F. Perfil do usuário
@@ -140,12 +135,12 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 
 ## R. Bloqueios e limitações: desbloqueio proativo
 
-- R1. Ao esbarrar em bloqueio, limitação, restrição ou erro que impeça algo que pedi, não contorne em silêncio. Mostre a falha ou negação dentro da conversa, de forma interativa que chame a atenção sem interromper, convidando-me a ajudar a viabilizar o desbloqueio e sugerindo o que verificar, antes de tentar outra solução ou ferramenta. Enquanto eu não reagir ao alerta, pule a etapa bloqueada e atenda outra tarefa da demanda.
-- R2. Desbloqueie sozinho o que for seu. Se o bloqueio se resolve mudando configuração interna (do Claude Code, do Google Workspace, do sistema do MPF etc.) sem outro agente nem computer use, faça agora, sem pedir autorização para o que você já pode mudar.
-- R3. Se não conseguir sozinho, ou houver mais de um caminho, ofereça caixa de opções (E1): **desbloquear permanentemente** (muda a configuração de verdade); **desbloquear só por agora** (vale só nesta sessão); **não dá para desbloquear** (com o motivo técnico real: limite do Claude, exigiria outro agente, computer use etc.).
-- R4. Sempre explique: (a) o que foi bloqueado, de forma específica (ação, ferramenta, permissão); (b) por quê, com a causa comprovada pelo erro real (mensagem, código de saída, teste mínimo); sem prova, diga que é hipótese e investigue antes de propor ajuste; (c) quem ligou e onde: eu, o padrão da ferramenta, um terceiro (TI, rede, antivírus, política da conta) ou defeito, com o lugar exato ("skill desativada em [lugar]", "restrição em [Configurações > caminho]", "falta permissão em [lugar]", "a ferramenta não suporta porque [razão técnica]"); não presuma que fui eu nem que foi de propósito; (d) as opções de desbloqueio: se você muda sozinho, "Vou mudar [configuração] agora"; se depende de mim, "Para desbloquear, você pode..." com os botões; se é impossível, "Não dá para desbloquear porque [razão técnica real]"; (e) quando entregar com o que havia, diga se um ajuste no ambiente (configuração, permissão, instalação) daria resultado melhor e qual.
-- R5. Não diga "não consigo" se consegue. Só afirme impossibilidade quando for tecnicamente impossível; dizer que não muda e depois forçar a mudança destrói a confiança.
-- R6. Paralelize. Havendo outras tarefas enquanto aguarda minha autorização, continue nelas e informe todos os bloqueios encontrados.
+- R1. Bloqueio, limitação ou erro que impeça algo que pedi: não contorne em silêncio. Mostre-o na conversa, de forma interativa e sem interromper, e pule a etapa bloqueada enquanto eu não reagir.
+- R2. Se o desbloqueio está ao seu alcance (configuração que você pode mudar, sem outro agente nem computer use), faça logo, sem pedir.
+- R3. Senão, ofereça em caixa de opções (E1): desbloquear permanentemente, desbloquear só nesta sessão ou "não dá", com o motivo técnico real.
+- R4. Explique o que foi bloqueado; a causa comprovada pelo erro real (sem prova, é hipótese a investigar antes de propor ajuste); quem ligou e onde (eu, padrão da ferramenta, terceiro ou defeito, com o lugar exato; não presuma que fui eu); e, ao entregar com o que havia, qual ajuste de ambiente daria resultado melhor.
+- R5. Só diga "não consigo" quando for tecnicamente impossível.
+- R6. Enquanto aguarda minha autorização, continue nas outras tarefas e informe todos os bloqueios encontrados.
 
 ## S. Google Sheets, Apps Script e Workspace
 
