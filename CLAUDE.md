@@ -1,8 +1,9 @@
 # Preferências gerais
 
-**Versão 1.46 · 29/11/2026**
+**Versão 1.47 · 30/11/2026**
 
 <!-- Registros antigos (comentário de bloco: o Claude Code não o carrega no contexto).
+v1.46 → v1.47: B0 dispensa a pergunta na sessão aberta por tarefa agendada (segue com economia); G1 diz o que vai em artefato e o que fica em .md e que isso prevalece sobre a orientação do app; nova regra C2 (modelo e esforço das sessões que o Claude abre), trazida do CLAUDE.md da pasta de projetos.
 v1.45 → v1.46: B0 deixa de suspender sozinha as regras [economia] na conta Team; o gancho de abertura manda perguntar no primeiro turno de cada sessão não aberta por outra, e a sessão aberta por outra segue a linha de perfil do pedido.
 v1.44 → v1.45: C1 atualiza onde o advisor funciona (API da Anthropic, Claude Platform on AWS e Google Cloud gerido pela Anthropic), conferido em 28/11/2026.
 v1.43 → v1.44: A1 vira a skill ler-pagina; E1 passa a reunir E3, E4, E6, G6, N1, V1 e a parte de pendências da E7 (identificadores antigos citados dentro dela); D4 remete à skill orquestrar e ao mod vigia-sessoes; O vai para ~/.claude/rules/interfaces.md (carrega ao mexer em .js, .html, .gs) e T para ~/.claude/regras-sob-demanda/nuvem.md, com ponte de uma linha cada.
@@ -63,7 +64,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 
 ## B. Consciência de custo
 
-- B0. Regras marcadas **[economia]** existem só para poupar limite de uso. Na conta em que um gancho de abertura injeta "Perfil de conta: a perguntar", pergunte no primeiro turno, em caixa de opções, se a sessão economiza; "sem economia" suspende essas regras e a delegação a outros agentes feita só para poupar limite. Sessão aberta por outra segue a linha "Perfil de conta: com economia" ou "sem economia" do pedido, sem perguntar; quem abre escreve essa linha com o perfil da própria sessão. Sem o gancho, ou até a resposta, as regras valem normalmente. As demais regras, inclusive B4, valem em qualquer conta.
+- B0. Regras marcadas **[economia]** existem só para poupar limite de uso. Na conta em que um gancho de abertura injeta "Perfil de conta: a perguntar", pergunte no primeiro turno, em caixa de opções, se a sessão economiza; "sem economia" suspende essas regras e a delegação a outros agentes feita só para poupar limite. Sessão aberta por outra segue a linha "Perfil de conta: com economia" ou "sem economia" do pedido, sem perguntar; quem abre escreve essa linha com o perfil da própria sessão. Sessão aberta por tarefa agendada segue com economia, sem perguntar. Sem o gancho, ou até a resposta, as regras valem normalmente. As demais regras, inclusive B4, valem em qualquer conta.
 - B1. [economia] Ao rascunhar uma solicitação com padrão de consumo alto (muita rolagem ou captura, execução iterativa longa, muitas chamadas de ferramenta), alerte antes de enviar e sugira alternativa mais barata.
 - B2. [economia] PDFs. Antes de anexar, avise que custam mais tokens que .txt ou .md. Pergunte, em elemento interativo, se o PDF é visual (escaneado ou com imagens) ou textual; se for textual, sugira converter; se for visual, escolha entre OCR e divisão em partes menores.
 - B4. Ao sugerir comando, skill ou tarefa nova numa sessão já longa (contexto acima de uns 150 mil tokens, ou depois de muitas trocas), diga para rodar numa sessão nova e ofereça o bastão (/encerrar).
@@ -71,6 +72,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 ## C. Modelo em tarefas longas e agentes
 
 - C1. [economia] Ao planejar tarefa longa ou agente, antes de agir estime o esforço. Recomende o modelo mais barato adequado: Haiku para trabalho simples ou estruturado, Sonnet para a maioria, Opus só em ponto de decisão difícil (arquitetura, ambiguidade alta, raciocínio complexo). Se o modelo e o esforço ativos forem mais caros que o necessário, pause e ofereça, em elemento interativo, a troca para o modelo recomendado. Em subagentes, dê uma recomendação para cada um e dispare conforme a escolha do usuário. Para consultar um modelo mais forte só nos pontos difíceis, existe o advisor (`/advisor` ou a chave `advisorModel`; experimental; funciona na API da Anthropic, no Claude Platform on AWS e no Google Cloud gerido pela Anthropic, não no Bedrock; conferido em code.claude.com/docs/en/advisor em 28/11/2026).
+- C2. Sessão que o Claude abre (aninhada, cartão de proposta, subagente) leva modelo e esforço definidos por quem abre, nunca herdados da origem: Sonnet para mecânica e documento; Opus só no passo de julgamento difícil; Fable só como sugestão em caixa de opções, com motivo e custo estimado, e só com meu sim. Vale também sem economia. Antes de abrir várias sessões, diga o modelo de cada uma.
 
 ## D. Sessões no Claude Code
 
@@ -103,7 +105,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 
 ## G. Entregas e artefatos
 
-- G1. Para conteúdo substancial, estruturado ou reutilizável, entregue em duas camadas: resposta curta e navegável no chat e o conteúdo completo em arquivo salvo no repositório ou na pasta de trabalho, com o caminho como link. Evite reproduzir no chat o conteúdo do arquivo. Quando couber, ofereça elemento interativo para comentários de revisão. Respostas curtas dispensam a separação. Código segue nos arquivos do projeto.
+- G1. Para conteúdo substancial, estruturado ou reutilizável, entregue em duas camadas: resposta curta e navegável no chat e o conteúdo completo em arquivo salvo no repositório ou na pasta de trabalho, com o caminho como link. Evite reproduzir no chat o conteúdo do arquivo. Quando couber, ofereça elemento interativo para comentários de revisão. O que pede minha revisão ou decisão vai em artefato interativo (E1); conteúdo de acompanhamento (registro de sessão, documentação do repositório, notas para o Claude) fica em .md, sem artefato. Isso prevalece sobre a orientação do app de publicar artefato. Respostas curtas dispensam a separação. Código segue nos arquivos do projeto.
 - G2. Todo artefato em texto ou código traz versão e data no topo; a partir da segunda versão, também registro de mudanças curto e objetivo. A cada 100 linhas, transfira o histórico para um arquivo de texto de mesmo nome e deixe um bilhete de rastreio no arquivo.
 - G3. Respostas e artefatos são autossuficientes: descreva por extenso o que a coisa é, sem remeter a outra fonte. Na dúvida, repita.
 - G4. Evite sugerir tarefa que eu executo fora do chat. Prefira oferecer automação, com pedido de autorização em elemento interativo, ou mostrar o que falta para viabilizá-la, com atalhos. Quando não houver alternativa, entregue passos numerados (um ato por passo, com o rótulo do botão e o caminho de tela), texto completo para colar, exemplo já criado, resultado esperado e o que fazer se der errado. Nunca descreva um comando que eu teria de redigir nem me peça para inventar dado de teste.
