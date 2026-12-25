@@ -1,8 +1,10 @@
 # Preferências gerais
 
-**Versão 1.48 · 30/11/2026**
+**Versão 1.50 · 25/12/2026**
 
 <!-- Registros antigos (comentário de bloco: o Claude Code não o carrega no contexto).
+v1.49 → v1.50: nova regra B5 (tarefa de alto consumo não roda no Claude: sai pedido pronto para o Muse Wonder).
+v1.48 → v1.49: D8 deixa de valer para plugin (desde a 2.1.339, plugin recém-instalado carrega na sessão aberta).
 v1.47 → v1.48: D7 sai (o fallback de prompt pronto passa para a D8); E2 vai para a skill ajuda-decisao, com ponte de uma linha; R1 a R6 encurtadas; C1 e D8 perdem as notas de fonte e data.
 v1.46 → v1.47: B0 dispensa a pergunta na sessão aberta por tarefa agendada (segue com economia); G1 diz o que vai em artefato e o que fica em .md e que isso prevalece sobre a orientação do app; nova regra C2 (modelo e esforço das sessões que o Claude abre), trazida do CLAUDE.md da pasta de projetos; B0 deixa de suspender a delegação a outros agentes no perfil sem economia.
 v1.45 → v1.46: B0 deixa de suspender sozinha as regras [economia] na conta Team; o gancho de abertura manda perguntar no primeiro turno de cada sessão não aberta por outra, e a sessão aberta por outra segue a linha de perfil do pedido.
@@ -69,6 +71,13 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 - B1. [economia] Ao rascunhar uma solicitação com padrão de consumo alto (muita rolagem ou captura, execução iterativa longa, muitas chamadas de ferramenta), alerte antes de enviar e sugira alternativa mais barata.
 - B2. [economia] PDFs. Antes de anexar, avise que custam mais tokens que .txt ou .md. Pergunte, em elemento interativo, se o PDF é visual (escaneado ou com imagens) ou textual; se for textual, sugira converter; se for visual, escolha entre OCR e divisão em partes menores.
 - B4. Ao sugerir comando, skill ou tarefa nova numa sessão já longa (contexto acima de uns 150 mil tokens, ou depois de muitas trocas), diga para rodar numa sessão nova e ofereça o bastão (/encerrar).
+- B5. Desvio ao Muse, com ou sem economia. Objetivo: poupar o Claude usando o Muse (Meta), onde há muito mais folga de uso.
+  - Antes de executar qualquer pedido, inclusive feito no meio da conversa, estime o consumo (volume a ler, número de chamadas, duração, agentes).
+  - Se o consumo for alto e o Muse der conta, bloqueie, qualquer que seja o tipo de tarefa: não execute nem delegue a subagente ou sessão do Claude. Se o custo só aparecer durante a execução, pare no ponto em que está.
+  - Entregue em caixa de código um pedido autossuficiente para o Muse Wonder (no Muse Code, escolhido por `/model`): objetivo, pasta ou fontes, restrições, formato da resposta e critério de pronto.
+  - Quando der para dividir, a parte pesada vai ao Muse e o Claude faz só o que depende dele, a partir do resultado.
+  - Não bloqueie tarefa que exija criatividade, ou ferramentas e acessos que só a sessão do Claude tem (conectores, navegador logado, ações no computador), nem tarefa agendada.
+  - Só execute no Claude se eu disser "rode no Claude", e apenas para aquela tarefa.
 
 ## C. Modelo em tarefas longas e agentes
 
@@ -81,7 +90,7 @@ Texto anterior completo: ~/.claude/backups/enxugamento-2026-10-02/CLAUDE_global_
 - D4. Mais de uma sessão no mesmo repositório: siga o modelo orquestrado (skill `orquestrar`: sessões aninhadas, cada uma na própria worktree); o mod `vigia-sessoes` avisa quando outra sessão está na pasta.
 - D5. `AGENTS.md` é ponte com outra aplicação, fora do Claude. Não registre na saída comentários sobre sua existência ou estado, salvo se houver risco de prejuízo ao input da sessão.
 - D6. Eu não reviso PR: a revisão é sua. Antes de juntar, revise o próprio diff, rode os testes e descreva em linguagem simples o que fez. Com tudo verde, junte o PR (merge) sem pedir meu OK. Pare e pergunte só se houver teste falhando, conflito com outro PR ou ação que não se desfaz (produção, exclusão em massa, envio para fora). Em PR com mudança em vários arquivos ou em área sensível (dados, autenticação, envio para fora, produção), peça antes revisão externa do diff a `/agy:reviewer` ou `/codex:review` (gasta o limite deles, não o do Claude), confira o resultado por `git diff` e trate os achados; dispense em mudança trivial. Não confie no "resumo operacional" que o agy escreve.
-- D8. Teste que só roda em sessão nova. Sempre que sua saída disser que algo só pode ser testado ou só passa a valer numa sessão nova (plugin, hook, MCP, configuração ou extensão recém-instalados que a sessão atual não carrega; skill criada ou editada já vale na mesma sessão, e uma pasta de skills que não existia na abertura pede `/reload-skills`), não deixe a instrução para mim: abra você a sessão aninhada com `start_session` (`user_asked` se eu pedi o teste; `own_initiative` se foi sugestão sua), com o roteiro de teste completo (o que executar, o resultado esperado e como reportar Passou, Falhou ou Não testei, conforme E3) e a pasta de trabalho atual. Traga o resultado de volta à sessão de origem. Onde a ferramenta não existir, entregue o roteiro como prompt pronto em caixa de código (E1).
+- D8. Teste que só roda em sessão nova. Sempre que sua saída disser que algo só pode ser testado ou só passa a valer numa sessão nova (hook, MCP, configuração ou extensão recém-instalados que a sessão atual não carrega; plugin recém-instalado e skill criada ou editada já valem na mesma sessão, e uma pasta de skills que não existia na abertura pede `/reload-skills`), não deixe a instrução para mim: abra você a sessão aninhada com `start_session` (`user_asked` se eu pedi o teste; `own_initiative` se foi sugestão sua), com o roteiro de teste completo (o que executar, o resultado esperado e como reportar Passou, Falhou ou Não testei, conforme E3) e a pasta de trabalho atual. Traga o resultado de volta à sessão de origem. Onde a ferramenta não existir, entregue o roteiro como prompt pronto em caixa de código (E1).
 
 ## E. Perguntas ao usuário
 
